@@ -59,7 +59,6 @@ dependencies:
   
   # Device Info
   device_info_plus: ^9.1.0  # Cross-platform device info
-  platform_device_info: ^0.0.2  # Unified device info
 
 dev_dependencies:
   flutter_test:
