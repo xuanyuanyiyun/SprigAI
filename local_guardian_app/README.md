@@ -1,8 +1,8 @@
 # 护苗AI卫士 - 儿童网络保护AI家长端
 
-一个专注于隐私保护的儿童网络保护应用，采用本地AI推理，确保数据安全。
+一个专注于隐私保护的儿童网络保护应用，采用本地AI推理，支持多平台部署。
 
-## 核心特性
+## 🌟 核心特性
 
 ### 隐私优先设计
 - **本地AI处理**: 所有内容分析在设备本地完成，数据不离开设备
@@ -16,26 +16,42 @@
 - 实时威胁检测与预警
 - 使用时长管理与健康提醒
 
-## 技术架构
+## 📱 支持平台
+
+| 平台 | 状态 | 最低版本 | 说明 |
+|------|------|---------|------|
+| Android | ✅ 已支持 | Android 5.0+ | 支持手机、平板 |
+| HarmonyOS | ✅ 已支持 | HarmonyOS 2.0+ | 华为鸿蒙系统 |
+| iOS | 🔄 开发中 | iOS 12.0+ | 即将支持 |
+| Windows | ✅ 已支持 | Windows 10+ | PC桌面端 |
+| macOS | ✅ 已支持 | macOS 10.14+ | Mac桌面端 |
+| Linux | ✅ 已支持 | Ubuntu 20.04+ | Linux桌面端 |
+
+## 🏗️ 技术架构
 
 ```
 lib/
-├── core/               # 核心配置与主题
-│   ├── constants/      # 应用常量
-│   └── theme/          # 主题配置
-├── data/               # 数据层
-│   ├── models/         # 数据模型
-│   ├── repositories/   # 数据仓库
-│   └── services/       # 业务服务
-├── domain/             # 领域层
-├── presentation/       # 表现层
-│   ├── blocs/          # 状态管理
-│   ├── screens/         # 页面
-│   └── widgets/        # 组件
-└── di/                 # 依赖注入
+├── core/                    # 核心配置
+│   ├── constants/           # 应用常量
+│   ├── theme/              # 主题配置
+│   ├── platform/           # 平台适配层
+│   └── utils/              # 工具类（响应式布局）
+├── data/                    # 数据层
+│   ├── models/             # 数据模型
+│   ├── repositories/      # 数据仓库
+│   └── services/           # 业务服务
+├── presentation/            # 表现层
+│   ├── blocs/              # 状态管理
+│   ├── screens/            # 页面
+│   │   ├── dashboard/      # 移动端仪表盘
+│   │   ├── desktop/        # PC端页面
+│   │   ├── settings/       # 设置页面
+│   │   └── onboarding/    # 引导向导
+│   └── widgets/           # 通用组件
+└── di/                     # 依赖注入
 ```
 
-## 技术栈
+## 🔧 技术栈
 
 | 类别 | 技术 |
 |------|------|
@@ -45,57 +61,115 @@ lib/
 | 安全存储 | flutter_secure_storage |
 | 加密 | AES-256 |
 | 图表 | fl_chart |
+| 跨平台适配 | 自适应布局组件 |
 
-## 快速开始
+## 📦 构建说明
 
-### 环境要求
-- Flutter SDK 3.0+
-- Dart SDK 3.0+
-- Android Studio / Xcode
-
-### 安装步骤
+### Android
 
 ```bash
-# 1. 克隆项目
-git clone <repository-url>
-cd local_guardian_app
+# 开发版本
+flutter build apk --debug
 
-# 2. 安装依赖
-flutter pub get
-
-# 3. 运行应用
-flutter run
-```
-
-### 构建发布版本
-
-```bash
-# Android
+# 发布版本
 flutter build apk --release
 
-# iOS
+# 生成bundle
+flutter build appbundle --release
+```
+
+### HarmonyOS (鸿蒙)
+
+```bash
+# 使用Flutter编译鸿蒙应用
+flutter build hap --release
+```
+
+### iOS
+
+```bash
+# 开发版本
+flutter build ios --debug
+
+# 发布版本
 flutter build ios --release
 ```
 
-## 项目结构说明
+### Windows
 
-### 数据模型
-- `ChildProfile`: 孩子信息档案
-- `RiskEvent`: 风险事件记录
-- `UsageStats`: 使用统计数据
-- `FamilyPolicy`: 家庭保护策略
+```bash
+# 开发版本
+flutter run -d windows
 
-### 核心服务
-- `LocalAIService`: 本地AI风险分析
-- `EncryptionService`: 数据加密服务
-- `SyncService`: 数据同步服务
+# 发布版本
+flutter build windows --release
+```
 
-### BLoC模块
-- `DashboardBloc`: 仪表盘状态管理
-- `SettingsBloc`: 设置状态管理
-- `ChildrenBloc`: 孩子信息管理
+### macOS
 
-## 保护模式
+```bash
+# 开发版本
+flutter run -d macos
+
+# 发布版本
+flutter build macos --release
+```
+
+### Linux
+
+```bash
+# 开发版本
+flutter run -d linux
+
+# 发布版本
+flutter build linux --release
+```
+
+## 🎨 响应式设计
+
+应用支持从手机到桌面的全尺寸屏幕适配：
+
+- **手机 (< 600px)**: 底部导航栏 + 单列布局
+- **平板 (600-1200px)**: 侧边导航 + 双列布局
+- **桌面 (> 1200px)**: 完整侧边栏 + 多列布局
+
+### 响应式组件
+
+```dart
+// 使用响应式布局组件
+ResponsiveLayout(
+  mobile: MobileDashboard(),
+  tablet: TabletDashboard(),
+  desktop: DesktopDashboard(),
+)
+
+// 使用响应式助手
+if (ResponsiveHelper.isDesktop(context)) {
+  return DesktopLayout();
+}
+```
+
+## 🔐 平台特性
+
+### Android
+- 使用 Android Keystore 存储敏感数据
+- 支持多用户配置文件
+- WorkManager 后台任务调度
+- NetworkSecurityConfig 安全配置
+
+### HarmonyOS
+- 适配华为 HMS Core
+- 支持鸿蒙分布式能力
+- 使用鸿蒙安全存储
+- 适配原子化服务
+
+### Desktop (Windows/macOS/Linux)
+- 使用 Keychain/Windows Credential Manager 存储
+- 窗口管理（大小、位置、全屏）
+- 原生菜单栏集成
+- 系统通知
+
+## 🛡️ 保护模式
 
 | 模式 | 适用年龄 | 特点 |
 |------|---------|------|
@@ -103,7 +177,7 @@ flutter build ios --release
 | 适中模式 | 7-12岁 | 平衡模式，允许部分娱乐应用 |
 | 成长模式 | 13岁以上 | 自主管理，培养自律能力 |
 
-## 风险类别
+## 📊 风险类别
 
 - 色情内容
 - 暴力内容
@@ -113,33 +187,30 @@ flutter build ios --release
 - 深度伪造
 - 不良内容
 
-## 隐私保护机制
+## 🔧 开发指南
 
-1. **端侧AI推理**: 使用ONNX Runtime在设备本地运行AI模型
-2. **差分隐私**: 联邦学习框架保护用户隐私
-3. **数据加密**: AES-256-GCM加密本地数据
-4. **安全存储**: 使用Keychain(ios)/Keystore(Android)
+### 环境要求
 
-## 开发路线图
+- Flutter SDK 3.16+
+- Dart SDK 3.16+
+- Android Studio / VS Code
+- Xcode (iOS开发)
+- DevEco Studio (鸿蒙开发)
 
-### Phase 1: MVP (当前)
-- 基础架构搭建
-- 核心AI引擎
-- 仪表盘界面
-- 风险事件管理
+### 添加新平台支持
 
-### Phase 2: 功能完善
-- 多模态识别（图像、视频）
-- 高级行为分析
-- iOS/Android原生集成
-- 联邦学习实现
+1. 在 `lib/core/platform/` 添加平台适配器
+2. 在 `pubspec.yaml` 添加条件依赖
+3. 更新 `main.dart` 平台检测逻辑
 
-### Phase 3: 产品化
-- 专用硬件设备
-- 企业级部署方案
-- 第三方集成API
-- 多语言支持
+### 添加新功能模块
 
-## 许可证
+1. 在 `data/models/` 添加数据模型
+2. 在 `data/services/` 添加服务类
+3. 在 `presentation/blocs/` 添加状态管理
+4. 在 `presentation/screens/` 添加页面
+5. 添加响应式布局支持
+
+## 📄 许可证
 
 MIT License

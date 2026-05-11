@@ -1,9 +1,9 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hive_flutter/hive_flutter.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
-import 'core/theme/app_theme.dart';
+import 'core/platform/platform_adapter.dart';
 import 'data/models/child_profile.dart';
 import 'data/models/risk_event.dart';
 import 'data/models/usage_stats.dart';
@@ -19,25 +19,27 @@ import 'presentation/blocs/settings/settings_bloc.dart';
 import 'presentation/blocs/children/children_bloc.dart';
 import 'presentation/screens/dashboard/dashboard_screen.dart';
 import 'presentation/screens/onboarding/setup_wizard_screen.dart';
+import 'presentation/screens/desktop/desktop_main_screen.dart';
 import 'di/injection_container.dart';
+import 'core/constants/app_constants.dart';
 
-void main() async {
+void main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
-  
+
+  if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+
   await _initializeHive();
   await _initializeServices();
-  
+
   runApp(const LocalGuardianApp());
 }
 
 Future<void> _initializeHive() async {
   await Hive.initFlutter();
-  
+
   Hive.registerAdapter(ChildProfileAdapter());
   Hive.registerAdapter(ProtectionModeAdapter());
   Hive.registerAdapter(RiskEventAdapter());
@@ -48,7 +50,8 @@ Future<void> _initializeHive() async {
   Hive.registerAdapter(FamilyPolicyAdapter());
   Hive.registerAdapter(TimePolicyAdapter());
   Hive.registerAdapter(ContentPolicyAdapter());
-  
+  Hive.registerAdapter(TimeWindowAdapter());
+
   await Hive.openBox<ChildProfile>('children');
   await Hive.openBox<RiskEvent>('risks');
   await Hive.openBox<FamilyPolicy>('policies');
@@ -59,11 +62,11 @@ Future<void> _initializeServices() async {
   await GetIt.instance.registerSingleton<EncryptionService>(
     EncryptionService()..initialize(),
   );
-  
+
   GetIt.instance.registerSingleton<LocalAIService>(
     LocalAIService(),
   );
-  
+
   GetIt.instance.registerLazySingleton<SyncService>(
     () => SyncService(),
   );
@@ -74,6 +77,8 @@ class LocalGuardianApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final platform = PlatformAdapterFactory.create();
+
     return MultiBlocProvider(
       providers: [
         BlocProvider<DashboardBloc>(
@@ -97,9 +102,22 @@ class LocalGuardianApp extends StatelessWidget {
         title: '护苗AI卫士',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
-        home: const AppRoot(),
+        home: _buildHome(platform),
+        routes: {
+          '/dashboard': (context) => const DashboardScreen(),
+          '/settings': (context) => const SettingsScreen(),
+          '/onboarding': (context) => const SetupWizardScreen(),
+          '/desktop': (context) => const DesktopMainScreen(),
+        },
       ),
     );
+  }
+
+  Widget _buildHome(PlatformAdapter platform) {
+    if (platform.isDesktop) {
+      return const DesktopMainScreen();
+    }
+    return const AppRoot();
   }
 }
 

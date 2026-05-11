@@ -1,0 +1,12 @@
+# Flutter Windows Desktop Configuration
+#
+# This is a configuration file for the Flutter tool.
+# Do not check this file into source control.
+# It is intended to be checked in by the Flutter tool as an optimization.
+#
+# To learn more about the Windows desktop configuration,
+# see: https://docs.flutter.dev/desktop
+
+channels:
+  - stable
+version: 3.16.0

@@ -9,15 +9,19 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  
+  # Platform-specific icons
   cupertino_icons: ^1.0.6
   
   # State Management
   flutter_bloc: ^8.1.3
   equatable: ^2.0.5
   
-  # Local Storage
+  # Local Storage - Cross-platform
   sqflite: ^2.3.0
+  sqflite_common_ffi: ^2.3.0  # For desktop platforms
   path_provider: ^2.1.1
+  path: ^1.8.3
   flutter_secure_storage: ^9.0.0
   hive: ^2.2.3
   hive_flutter: ^1.1.0
@@ -48,6 +52,14 @@ dependencies:
   
   # Permissions
   permission_handler: ^11.0.1
+  
+  # Window Management (Desktop)
+  window_manager: ^0.3.7  # For desktop window control
+  screen_retriever: ^0.1.9  # For screen size detection
+  
+  # Device Info
+  device_info_plus: ^9.1.0  # Cross-platform device info
+  platform_device_info: ^0.0.2  # Unified device info
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +76,7 @@ flutter:
   
   assets:
     - assets/images/
+    - assets/icons/
   
   fonts:
     - family: PingFang
@@ -73,3 +86,20 @@ flutter:
           weight: 500
         - asset: assets/fonts/PingFang-Bold.ttf
           weight: 700
+
+# Platform targets
+target:
+  android: "21"  # Minimum Android SDK
+  ios: "12.0"    # Minimum iOS version
+  windows: "10.0" # Minimum Windows version
+  macos: "10.14" # Minimum macOS version
+  linux: "20.04" # Minimum Linux version
+
+# Desktop window settings
+desktop:
+  window:
+    width: 1280
+    height: 800
+    min_width: 800
+    min_height: 600
+    title: "护苗AI卫士"
